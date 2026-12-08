@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Security review</h1>
+<div class="grid">{% for row in counts %}<section class="metric"><strong>{{ row.total }}</strong>{{ row.decision | title }}</section>{% endfor %}</div>
+<section>
+<h2>Open holds</h2>
+{% for case in cases %}
+<div class="case"><p>{{ case.subject_kind | title }} · {{ case.reason | replace('_', ' ') | title }}</p>
+<a href="{{ url_for('detail', event_id=case.trigger_request) }}">View evidence</a>
+<form method="post" action="{{ url_for('staff_action', action='clear_hold') }}">
+<input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="case_id" value="{{ case.id }}">
+<button>{{ 'Close case and revoke session' if case.subject_kind == 'session' else 'Clear vendor hold' }}</button></form></div>
+{% else %}<p>No active holds.</p>{% endfor %}
+</section>
+<section>
+<h2>Decision log</h2>
+<form method="get" action="{{ url_for('audit') }}">
+<label>Decision <select name="decision">
+{% for decision in ['', 'ALLOWED','DENIED','FLAGGED','DEFERRED','ERROR'] %}
+<option value="{{ decision }}" {{ 'selected' if request.args.get('decision','') == decision }}>{{ decision | title if decision else 'All decisions' }}</option>
+{% endfor %}
+</select></label><button>Filter</button></form>
+<table><thead><tr><th>Actor</th><th>Action</th><th>Decision</th><th>Reason</th></tr></thead><tbody>
+{% for event in events %}<tr><td>{{ event.actor or 'Unknown' }}</td><td>{{ event.action | replace('_',' ') }}</td>
+<td>{{ event.decision | title }}</td><td><a href="{{ url_for('detail', event_id=event.id) }}">{{ event.reason }}</a></td></tr>
+{% else %}<tr><td colspan="4">No matching decisions.</td></tr>{% endfor %}
+</tbody></table>
+</section>
+{% endblock %}

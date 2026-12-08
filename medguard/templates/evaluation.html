@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Model evaluation</h1>
+<p>{{ version }} · Held-out synthetic fixtures</p>
+<div class="grid">{% for name, report in metrics.items() %}<section><h2>{{ name | title }}</h2>
+<dl><dt>Test events</dt><dd>{{ report.test_events }}</dd><dt>Precision</dt><dd>{{ '%.3f' | format(report.precision) }}</dd>
+<dt>Recall</dt><dd>{{ '%.3f' | format(report.recall) }}</dd><dt>F1</dt><dd>{{ '%.3f' | format(report.f1) }}</dd>
+<dt>Calibrated threshold</dt><dd>{{ '%.3f' | format(report.threshold) }}</dd><dt>Confusion matrix</dt><dd>{{ report.confusion_matrix }}</dd></dl>
+</section>{% endfor %}</div>
+{% endblock %}

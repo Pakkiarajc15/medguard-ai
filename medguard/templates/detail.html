@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Audit evidence</h1>
+<section><p><strong>{{ event.decision }}</strong> · {{ event.reason }}</p><p>{{ event.action }} · Policy {{ event.policy_version }}</p>
+<p>Request ID <code>{{ event.id }}</code></p>
+<pre>{{ event.evidence }}</pre>
+<form method="post"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button>Explain decision</button></form>
+{% if explanation %}<h2>{{ explanation[0] }}</h2><p>{{ explanation[1] }}</p>{% endif %}
+</section>
+<a href="{{ url_for('audit') }}">Back to security review</a>
+{% endblock %}
