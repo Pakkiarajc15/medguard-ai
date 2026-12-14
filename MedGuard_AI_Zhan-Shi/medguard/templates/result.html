@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Request result</h1>
+<section>
+<p><strong class="status {{ outcome.decision | lower }}">{{ outcome.decision | title }}</strong></p>
+{% if outcome.reason == 'SERVER_BUSY' %}
+<p>The server is busy. Try again shortly.</p>
+<form method="post" action="{{ url_for('report') }}">
+<input type="hidden" name="csrf" value="{{ session.csrf }}">
+<input type="hidden" name="after" value="{{ request.form.get('after', '') }}"><button>Retry report</button></form>
+{% elif outcome.reason == 'QUERY_TIMEOUT' %}
+<p>The report stopped after exceeding its execution time. Try again later.</p>
+{% else %}<p>{{ outcome.reason | replace('_', ' ') | title }}</p>{% endif %}
+<p>Request ID <code>{{ outcome.request_id }}</code></p>
+{% if outcome.data %}<pre>{{ outcome.data | tojson(indent=2) }}</pre>{% endif %}
+{% if outcome.data and outcome.data.next_cursor %}
+<form method="post" action="{{ url_for('report') }}"><input type="hidden" name="csrf" value="{{ session.csrf }}">
+<input type="hidden" name="after" value="{{ outcome.data.next_cursor }}"><button>Next report page</button></form>
+{% endif %}
+</section>
+<a href="{{ url_for('home') }}">Back to workspace</a>
+{% endblock %}
