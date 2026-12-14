@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Hospital workspace</h1>
+{% if staff %}
+<p>Signed in as <strong>{{ staff.id }}</strong></p>
+<form method="post" action="{{ url_for('sign_out') }}">
+<input type="hidden" name="csrf" value="{{ session.csrf }}"><button>Sign out</button></form>
+{% else %}
+<section>
+<h2>Demo sign-in</h2>
+<form method="post" action="{{ url_for('sign_in') }}">
+<input type="hidden" name="csrf" value="{{ session.csrf }}">
+<label>Session code <input name="token" type="password" required></label><button>Sign in</button></form>
+</section>
+{% endif %}
+{% if patients %}
+<section>
+<h2>Assigned patient record</h2>
+<form method="post" action="{{ url_for('staff_action', action='patient_read') }}">
+<input type="hidden" name="csrf" value="{{ session.csrf }}">
+<label>Patient <select name="patient_id">{% for row in patients %}<option>{{ row.patient_id }}</option>{% endfor %}</select></label>
+<button>Open record</button></form>
+</section>
+{% endif %}
+{% if staff and staff.role == 'new_hire' %}
+<section><h2>Export request simulation</h2><form method="post" action="{{ url_for('staff_action', action='export') }}">
+<input type="hidden" name="csrf" value="{{ session.csrf }}"><button>Request full export with SSNs</button></form></section>
+{% endif %}
+{% if staff and staff.role == 'clinician' %}
+<div class="grid">
+{% for action, title, field, label in [('encounter_create','Record encounter','summary','Synthetic encounter summary'),('order_create','Place CBC order','encounter_id','Encounter reference'),('specimen_collect','Mark specimen collected','order_ref','Order reference')] %}
+<section><h2>{{ title }}</h2><form method="post" action="{{ url_for('staff_action', action=action) }}">
+<input type="hidden" name="csrf" value="{{ session.csrf }}">
+<label>Assigned patient <select name="patient_id">{% for row in patients %}<option>{{ row.patient_id }}</option>{% endfor %}</select></label>
+<label>{{ label }} <input name="{{ field }}" maxlength="250" required></label><button>{{ title }}</button></form></section>
+{% endfor %}
+</div>
+{% endif %}
+{% if staff and staff.role == 'reporter' %}
+<section><h2>Authorized branch report</h2>
+<p>Include every assigned patient in the report scope. Results display 20 at a time.</p>
+<form method="post" action="{{ url_for('report') }}"><input type="hidden" name="csrf" value="{{ session.csrf }}">
+<button>Run wildcard report (*)</button></form></section>
+{% endif %}
+{% endblock %}
